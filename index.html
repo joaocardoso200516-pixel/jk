@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agendamento - Salão de Beleza</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #f8f0f5; color: #333; min-height: 100vh; padding: 20px; }
+        .tela { width: 100%; min-height: 100vh; display: none; }
+        .ativa { display: block; }
+        h1 { font-size: 40px; text-align: center; margin-bottom: 15px; color: #9c27b0; font-weight: bold; }
+        h2 { font-size: 26px; margin-bottom: 20px; text-align: center; color: #444; }
+        h3 { font-size: 20px; margin: 25px 0 12px; color: #9c27b0; }
+        .aviso { font-size: 19px; text-align: center; margin-bottom: 25px; color: #555; }
+        .aviso-fechado { color: #d32f2f; font-weight: bold; font-size: 20px; padding: 15px; background: #ffebee; border-radius: 12px; margin: 15px 0; text-align: center; }
+        .aviso-aberto { color: #2e7d32; font-weight: bold; font-size: 20px; padding: 15px; background: #e8f5e9; border-radius: 12px; margin: 15px 0; text-align: center; }
+        input, button { width: 100%; padding: 16px; margin: 8px 0; font-size: 18px; border: 2px solid #ddd; border-radius: 12px; }
+        input:focus { border-color: #9c27b0; outline: none; }
+        button { background: #9c27b0; color: white; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #7b1fa2; }
+        .servico { background: white; padding: 18px; border-radius: 12px; margin: 10px 0; font-size: 18px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+        .servico:hover { border-color: #9c27b0; transform: scale(1.01); }
+        .servico span { color: #9c27b0; font-weight: bold; float: right; }
+        .meu-agendamento { background: white; padding: 15px; border-radius: 12px; margin: 10px 0; font-size: 17px; line-height: 1.6; }
+        .senha-pequena { max-width: 340px; margin: 0 auto; display: block; text-align: center; }
+        .horario-funcionamento { background: white; padding: 20px; border-radius: 12px; margin-top: 30px; }
+        .horario-funcionamento p { font-size: 17px; line-height: 1.8; color: #444; }
+    </style>
+</head>
+<body>
+
+<!-- TELA INICIAL -->
+<div class="tela ativa" id="tela-inicial">
+    <h1>Salão de Beleza</h1>
+    <p class="aviso">Agende seu horário de forma rápida e prática!</p>
+    
+    <button onclick="mostrarTela('tela-cadastro')">Criar minha conta</button>
+    <button onclick="mostrarTela('tela-login')">Já tenho conta</button>
+
+    <div class="horario-funcionamento">
+        <h3>⏰ Horário de Funcionamento</h3>
+        <p>
+            <strong>Segunda a Sexta-feira:</strong><br>
+            06h às 12h<br>
+            Fechado para almoço: 12h às 13h<br>
+            Aberto novamente: 13h às 18h<br><br>
+            <strong>Sábado e Domingo:</strong><br>
+            Fechado
+        </p>
+    </div>
+</div>
+
+<!-- CADASTRO DA CLIENTE (SÓ NOME E SENHA) -->
+<div class="tela" id="tela-cadastro">
+    <h2>Criar Nova Conta</h2>
+    <input type="text" id="nome-cadastro" placeholder="Digite seu nome completo" required>
+    <input type="password" id="senha-cadastro" placeholder="Crie uma senha de 5 dígitos" maxlength="5" class="senha-pequena" required>
+    <button onclick="salvarCadastro()">Finalizar Cadastro</button>
+    <button onclick="mostrarTela('tela-inicial')">Voltar para a tela inicial</button>
+</div>
+
+<!-- LOGIN -->
+<div class="tela" id="tela-login">
+    <h2>Acessar Minha Conta</h2>
+    <input type="text" id="nome-login" placeholder="Seu nome completo" required>
+    <input type="password" id="senha-login" placeholder="Sua senha de 5 dígitos" maxlength="5" class="senha-pequena" required>
+    <button onclick="fazerLogin()">Entrar</button>
+    <button onclick="mostrarTela('tela-inicial')">Voltar para a tela inicial</button>
+</div>
+
+<!-- PAINEL DA CLIENTE -->
+<div class="tela" id="tela-cliente">
+    <h2>Olá, <span id="nome-cliente"></span>! Seja bem-vinda 😊</h2>
+    <div id="status-sistema"></div>
+
+    <h3>📋 Seus Agendamentos</h3>
+    <div id="lista-meus"></div>
+
+    <h3>💇‍♀️ Serviços Disponíveis</h3>
+    <div class="servico" onclick="escolherServico('Corte Feminino', 45)">Corte de Cabelo Feminino <span>R$ 45,00</span></div>
+    <div class="servico" onclick="escolherServico('Corte Masculino', 25)">Corte de Cabelo Masculino <span>R$ 25,00</span></div>
+    <div class="servico" onclick="escolherServico('Coloração', 80)">Coloração / Tintura <span>R$ 80,00</span></div>
+    <div class="servico" onclick="escolherServico('Hidratação', 50)">Hidratação Capilar <span>R$ 50,00</span></div>
+    <div class="servico" onclick="escolherServico('Escova', 35)">Escova Modeladora <span>R$ 35,00</span></div>
+    <div class="servico" onclick="escolherServico('Progressiva', 150)">Progressiva / Alisamento <span>R$ 150,00</span></div>
+    <div class="servico" onclick="escolherServico('Manicure', 30)">Manicure <span>R$ 30,00</span></div>
+    <div class="servico" onclick="escolherServico('Pedicure', 35)">Pedicure <span>R$ 35,00</span></div>
+    <div class="servico" onclick="escolherServico('Depilação', 40)">Depilação Corporal <span>R$ 40,00</span></div>
+
+    <h3>📅 Escolha Data e Horário</h3>
+    <input type="date" id="data-agendamento">
+    <input type="time" id="hora-agendamento" min="06:00" max="18:00">
+    <button onclick="enviarAgendamento()">Confirmar Agendamento</button>
+    <button onclick="mostrarTela('tela-inicial')">Sair da conta</button>
+</div>
+
+<script>
+let clienteLogado = null;
+let servicoEscolhido = null;
+
+// SEU NÚMERO DO WHATSAPP COM DDD
+const SEU_WHATSAPP = '5567999999999';
+
+// ATUALIZA TUDO AUTOMATICAMENTE
+setInterval(atualizarTela, 1000);
+
+function mostrarTela(id) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+}
+
+// CADASTRO SÓ COM NOME E SENHA DE 5 DÍGITOS
+function salvarCadastro() {
+    const nome = document.getElementById('nome-cadastro').value.trim();
+    const senha = document.getElementById('senha-cadastro').value.trim();
+    
+    if(!nome) return alert('Por favor, digite seu nome completo!');
+    if(senha.length !== 5) return alert('A senha precisa ter exatamente 5 dígitos!');
+    
+    localStorage.setItem('nomeCliente', nome);
+    localStorage.setItem('senhaCliente', senha);
+    clienteLogado = nome;
+    document.getElementById('nome-cliente').textContent = nome;
+    mostrarTela('tela-cliente');
+}
+
+function fazerLogin() {
+    const nome = document.getElementById('nome-login').value.trim();
+    const senha = document.getElementById('senha-login').value.trim();
+    const salvoNome = localStorage.getItem('nomeCliente');
+    const salvoSenha = localStorage.getItem('senhaCliente');
+    
+    if(nome === salvoNome && senha === salvoSenha) {
+        clienteLogado = nome;
+        document.getElementById('nome-cliente').textContent = nome;
+        mostrarTela('tela-cliente');
+    } else {
+        alert('Nome ou senha incorretos! Verifique os dados e tente novamente.');
+    }
+}
+
+function atualizarTela() {
+    const sistemaAberto = localStorage.getItem('sistema') !== 'fechado';
+    const status = document.getElementById('status-sistema');
+    if(!status) return;
+    
+    status.innerHTML = sistemaAberto 
+        ? '<div class="aviso-aberto">✅ Agendamentos ABERTOS! Você pode marcar seu horário agora.</div>'
+        : '<div class="aviso-fechado">❌ Agendamentos FECHADOS no momento! Volte quando abrirmos.</div>';
+    
+    if(clienteLogado) mostrarMeusAgendamentos();
+}
+
+function escolherServico(nome, preco) {
+    const sistemaAberto = localStorage.getItem('sistema') !== 'fechado';
+    if(!sistemaAberto) return alert('No momento não estamos aceitando agendamentos!');
+    servicoEscolhido = {nome, preco};
+    alert(`Serviço escolhido: ${nome}\nValor: R$ ${preco.toFixed(2).replace('.', ',')}`);
+}
+
+function enviarAgendamento() {
+    const sistemaAberto = localStorage.getItem('sistema') !== 'fechado';
+    if(!sistemaAberto) return alert('Sistema fechado, não é possível agendar agora!');
+    if(!servicoEscolhido) return alert('Escolha um serviço primeiro!');
+    
+    const data = document.getElementById('data-agendamento').value;
+    const hora = document.getElementById('hora-agendamento').value;
+    if(!data || !hora) return alert('Escolha a data e o horário desejado!');
+
+    // SALVA E ENVIA DIRETO PARA O SEU PAINEL
+    const agendamento = {
+        id: Date.now(),
+        nome: clienteLogado,
+        servico: servicoEscolhido.nome,
+        valor: `R$ ${servicoEscolhido.preco.toFixed(2).replace('.', ',')}`,
+        data: new Date(data + 'T00:00:00').toLocaleDateString('pt-BR'),
+        hora: hora
+    };
+
+    const todosAgendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+    todosAgendamentos.push(agendamento);
+    localStorage.setItem('agendamentos', JSON.stringify(todosAgendamentos));
+
+    // AVISA VOCÊ NO WHATSAPP
+    const msg = `NOVO AGENDAMENTO%0A%0ACliente: ${agendamento.nome}%0AServiço: ${agendamento.servico}%0AValor: ${agendamento.valor}%0AData: ${agendamento.data} às ${agendamento.hora}`;
+    window.open(`https://wa.me/${SEU_WHATSAPP}?text=${msg}`);
+
+    alert('Agendamento feito com sucesso! Entraremos em contato para confirmar.');
+    servicoEscolhido = null;
+}
+
+function mostrarMeusAgendamentos() {
+    const todos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+    const meus = todos.filter(a => a.nome === clienteLogado);
+    const espaco = document.getElementById('lista-meus');
+    
+    espaco.innerHTML = '';
+    if(meus.length === 0) {
+        espaco.innerHTML = '<p style="color:#777; text-align:center;">Você ainda não tem agendamentos marcados.</p>';
+        return;
+    }
+
+    meus.forEach(ag => {
+        espaco.innerHTML += `
+        <div class="meu-agendamento">
+            <strong>${ag.servico}</strong> • ${ag.valor}<br>
+            📅 ${ag.data} às ${ag.hora}
+        </div>`;
+    });
+}
+</script>
+</body>
+</html>
